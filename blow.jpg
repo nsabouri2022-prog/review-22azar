@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Color Eggs Vocabulary Review!</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Fredoka', sans-serif;
+      background: linear-gradient(180deg, #e5f5ff 0%, #f7fcff 50%, #ffffff 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .bg-decor {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    header {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(6px);
+      border-bottom: 3px solid #d6ecff;
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 10;
+      box-shadow: 0 4px 12px rgba(100, 160, 210, 0.12);
+    }
+
+    .game-title {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .score-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      color: #334155;
+      padding: 6px 16px;
+      border-radius: 22px;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .stars {
+      display: flex;
+      gap: 3px;
+      color: #cbd5e1;
+      font-size: 1.25rem;
+    }
+
+    .star.active {
+      color: #fbbf24;
+      text-shadow: 0 2px 4px rgba(245, 158, 11, 0.35);
+    }
+
+    .container {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      max-width: 1180px;
+      padding: 18px 18px 32px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .eggs-board {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(290px, 1fr));
+      gap: 24px;
+    }
+
+    .egg-station {
+      position: relative;
+      background: rgba(255, 255, 255, 0.88);
+      border-radius: 26px;
+      padding: 16px 12px 14px;
+      border: 3.5px solid #cbd5e1;
+      box-shadow: 0 7px 0 rgba(15, 23, 42, 0.06);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      transition: transform 0.16s ease;
+    }
+
+    .egg-station:hover {
+      transform: translateY(-4px);
+    }
+
+    .egg-top-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .three-slots {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .pic-slot {
+      background: #ffffff;
+      border: 3px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      min-height: 118px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.06);
+      transition: transform 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
+    }
+
+    .pic-slot:hover {
+      transform: translateY(-3px) scale(1.03);
+    }
+
+    .pic-slot.checked {
+      background: #f0fdf4;
+      border-color: #22c55e;
+    }
+
+    .pic-box {
+      width: 100%;
+      height: 74px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pic-box img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 8px;
+    }
+
+    .word-tag {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #0f172a;
+      background: #f1f5f9;
+      padding: 2px 8px;
+      border-radius: 10px;
+      min-height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .word-tag.hidden-word {
+      color: #64748b;
+      background: #f8fafc;
+    }
+
+    .pic-slot.checked .word-tag {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .ribbon-btn {
+      margin-top: 2px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      padding: 6px 18px;
+      border-radius: 18px;
+      border: 2.5px solid #cbd5e1;
+      background: #fffbeb;
+      color: #1e293b;
+      cursor: pointer;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.08);
+      transition: transform 0.12s ease;
+    }
+
+    .ribbon-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .ribbon-btn.checked-egg {
+      background: #dcfce7;
+      border-color: #4ade80;
+      color: #166534;
+    }
+
+    .controls {
+      margin-top: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .btn {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.12rem;
+      font-weight: 700;
+      padding: 10px 22px;
+      border-radius: 26px;
+      border: 2.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e293b;
+      cursor: pointer;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.08);
+      transition: transform 0.14s ease, background-color 0.14s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      background: #f8fafc;
+    }
+
+    .btn:active {
+      transform: translateY(2px);
+    }
+
+    @media (max-width: 960px) {
+      .eggs-board {
+        grid-template-columns: repeat(2, minmax(260px, 1fr));
+      }
+    }
+
+    @media (max-width: 600px) {
+      .eggs-board {
+        grid-template-columns: 1fr;
+      }
+      .game-title {
+        font-size: 1.35rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <svg class="bg-decor" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+    <g transform="translate(-40, 650)">
+      <path d="M0,160 A150,150 0 0,1 250,160" fill="none" stroke="#ff9aa2" stroke-width="16" opacity="0.45"/>
+      <path d="M16,160 A134,134 0 0,1 234,160" fill="none" stroke="#ffdac1" stroke-width="16" opacity="0.45"/>
+      <path d="M32,160 A118,118 0 0,1 218,160" fill="none" stroke="#b5ead7" stroke-width="16" opacity="0.45"/>
+      <path d="M48,160 A102,102 0 0,1 202,160" fill="none" stroke="#c7ceea" stroke-width="16" opacity="0.45"/>
+    </g>
+    <g transform="translate(1230, 110)">
+      <path d="M0,150 A135,135 0 0,1 230,150" fill="none" stroke="#ff9aa2" stroke-width="15" opacity="0.45"/>
+      <path d="M15,150 A120,120 0 0,1 215,150" fill="none" stroke="#ffdac1" stroke-width="15" opacity="0.45"/>
+      <path d="M30,150 A105,105 0 0,1 200,150" fill="none" stroke="#b5ead7" stroke-width="15" opacity="0.45"/>
+      <path d="M45,150 A90,90 0 0,1 185,150" fill="none" stroke="#c7ceea" stroke-width="15" opacity="0.45"/>
+    </g>
+    <circle cx="110" cy="150" r="45" fill="#ffffff" opacity="0.8"/>
+    <circle cx="155" cy="145" r="55" fill="#ffffff" opacity="0.8"/>
+    <circle cx="1320" cy="520" r="45" fill="#ffffff" opacity="0.8"/>
+    <circle cx="1365" cy="510" r="55" fill="#ffffff" opacity="0.8"/>
+  </svg>
+
+  <header>
+    <div class="game-title">
+      <span>🥚 Color Eggs Vocabulary Review! ✨</span>
+    </div>
+    <div class="score-pill">
+      <span id="score-text">Checked: 0 / 18</span>
+      <div class="stars" id="stars">
+        <span class="star">★</span>
+        <span class="star">★</span>
+        <span class="star">★</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="eggs-board" id="eggs-board"></div>
+
+    <div class="controls">
+      <button class="btn" id="toggle-words-btn" onclick="toggleWordsMode()">👁️ Hide Words</button>
+      <button class="btn" onclick="shuffleAll()">🔀 Shuffle Eggs & Pictures</button>
+      <button class="btn" onclick="resetGame()">🔄 Restart Game</button>
+    </div>
+  </main>
+
+  <script>
+    // 18 vocabulary items from letters a, b, c, d, e
+    const ALL_18_ITEMS = [
+      { word: 'alligator', imgSrc: 'alligator.jpg' },
+      { word: 'ambulance', imgSrc: 'ambulance.jpg' },
+      { word: 'ant',       imgSrc: 'ant.jpg' },
+      { word: 'astronaut', imgSrc: 'astronaut.jpg' },
+      { word: 'banana',    imgSrc: 'Banana .jpg' },
+      { word: 'bat',       imgSrc: 'bat.jpg' },
+      { word: 'bear',      imgSrc: 'bear.jpg' },
+      { word: 'camera',    imgSrc: 'camera.jpg' },
+      { word: 'canoe',     imgSrc: 'canoe.jpg' },
+      { word: 'cap',       imgSrc: 'cap.jpg' },
+      { word: 'castle',    imgSrc: 'castle.jpg' },
+      { word: 'cat',       imgSrc: 'cat.jpg' },
+      { word: 'cookie',    imgSrc: 'cookie.jpg' },
+      { word: 'deer',      imgSrc: 'deer.jpg' },
+      { word: 'doll',      imgSrc: 'doll.jpg' },
+      { word: 'duck',      imgSrc: 'duck.jpg' },
+      { word: 'elbow',     imgSrc: 'Elbow.jpg' },
+      { word: 'elephant',  imgSrc: 'Elephant.jpg' }
+    ];
+
+    const EGG_COLORS = [
+      { id: 'white',  colorName: 'White Egg',  eggFill: '#ffffff', eggStroke: '#94a3b8', stripeColor: '#cbd5e1', cardBorder: '#cbd5e1' },
+      { id: 'blue',   colorName: 'Blue Egg',   eggFill: '#60a5fa', eggStroke: '#2563eb', stripeColor: '#bfdbfe', cardBorder: '#60a5fa' },
+      { id: 'red',    colorName: 'Red Egg',    eggFill: '#f87171', eggStroke: '#dc2626', stripeColor: '#fecaca', cardBorder: '#f87171' },
+      { id: 'yellow', colorName: 'Yellow Egg', eggFill: '#facc15', eggStroke: '#ca8a04', stripeColor: '#fef08a', cardBorder: '#eab308' },
+      { id: 'purple', colorName: 'Purple Egg', eggFill: '#c084fc', eggStroke: '#9333ea', stripeColor: '#e9d5ff', cardBorder: '#a855f7' },
+      { id: 'orange', colorName: 'Orange Egg', eggFill: '#fb923c', eggStroke: '#ea580c', stripeColor: '#fed7aa', cardBorder: '#f97316' }
+    ];
+
+    const eggsBoard = document.getElementById('eggs-board');
+    const scoreText = document.getElementById('score-text');
+    const toggleWordsBtn = document.getElementById('toggle-words-btn');
+
+    let boardData = [];
+    let checkedWords = new Set();
+    let checkedEggs = new Set();
+    let hideWords = false;
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function speakWord(word) {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(word);
+        utter.lang = 'en-US';
+        utter.rate = 0.78;
+        utter.pitch = 1.08;
+        const voices = window.speechSynthesis.getVoices();
+        const preferred = voices.find(v =>
+          v.lang.startsWith('en') &&
+          (v.name.includes('Google US English') || v.name.includes('Samantha') || v.name.includes('Zira') || v.name.includes('Natural'))
+        ) || voices.find(v => v.lang.startsWith('en'));
+        if (preferred) utter.voice = preferred;
+        window.speechSynthesis.speak(utter);
+      }
+    }
+
+    function eggSvg(fill, stroke, stripe) {
+      return `
+        <svg viewBox="0 0 100 115" width="72" height="84">
+          <path d="M50,6 C24,6 12,44 12,72 C12,96 29,109 50,109 C71,109 88,96 88,72 C88,44 76,6 50,6 Z"
+                fill="${fill}" stroke="${stroke}" stroke-width="5"/>
+          <path d="M16,58 Q50,69 84,58" fill="none" stroke="${stripe}" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="35" cy="38" r="5" fill="${stripe}" opacity="0.85"/>
+          <circle cx="65" cy="38" r="5" fill="${stripe}" opacity="0.85"/>
+          <circle cx="50" cy="85" r="6" fill="${stripe}" opacity="0.85"/>
+        </svg>
+      `;
+    }
+
+    function updateScore() {
+      scoreText.textContent = `Checked: ${checkedWords.size} / 18`;
+      const stars = document.querySelectorAll('.star');
+      stars.forEach((star, idx) => {
+        if (checkedWords.size >= (idx + 1) * 6) {
+          star.classList.add('active');
+        } else {
+          star.classList.remove('active');
+        }
+      });
+    }
+
+    function buildBoardData() {
+      const shuffled18 = shuffleArray(ALL_18_ITEMS);
+      const shuffledEggs = shuffleArray(EGG_COLORS);
+
+      boardData = shuffledEggs.map((egg, index) => ({
+        ...egg,
+        items: shuffled18.slice(index * 3, index * 3 + 3)
+      }));
+    }
+
+    function renderBoard() {
+      eggsBoard.innerHTML = '';
+
+      boardData.forEach(egg => {
+        const isEggChecked = checkedEggs.has(egg.id);
+        const station = document.createElement('div');
+        station.className = 'egg-station';
+        station.style.borderColor = egg.eggStroke;
+
+        station.innerHTML = `
+          <div class="egg-top-wrap">
+            ${eggSvg(egg.eggFill, egg.eggStroke, egg.stripeColor)}
+            <div style="font-size:1.15rem; font-weight:700; color:#1e293b;">${egg.colorName}</div>
+          </div>
+          <div class="three-slots"></div>
+          <button class="ribbon-btn ${isEggChecked ? 'checked-egg' : ''}" style="border-color:${egg.eggStroke};">
+            ${isEggChecked ? '✔ Done!' : 'Open Egg!'}
+          </button>
+        `;
+
+        const slotsContainer = station.querySelector('.three-slots');
+        egg.items.forEach(item => {
+          const isChecked = checkedWords.has(item.word);
+          const slot = document.createElement('div');
+          slot.className = `pic-slot ${isChecked ? 'checked' : ''}`;
+          slot.style.borderColor = isChecked ? '#22c55e' : egg.cardBorder;
+
+          const showText = !hideWords || isChecked;
+          slot.innerHTML = `
+            <div class="pic-box">
+              <img src="${encodeURI(item.imgSrc)}" alt="" />
+            </div>
+            <div class="word-tag ${showText ? '' : 'hidden-word'}">${showText ? item.word : '?'}</div>
+          `;
+
+          slot.addEventListener('click', () => {
+            checkedWords.add(item.word);
+            speakWord(item.word);
+            updateScore();
+            renderBoard();
+          });
+
+          slotsContainer.appendChild(slot);
+        });
+
+        const ribbonBtn = station.querySelector('.ribbon-btn');
+        ribbonBtn.addEventListener('click', () => {
+          checkedEggs.add(egg.id);
+          egg.items.forEach(it => checkedWords.add(it.word));
+          speakWord(egg.items[0].word);
+          updateScore();
+          renderBoard();
+        });
+
+        eggsBoard.appendChild(station);
+      });
+
+      updateScore();
+    }
+
+    function toggleWordsMode() {
+      hideWords = !hideWords;
+      toggleWordsBtn.textContent = hideWords ? '👁️ Show Words' : '👁️ Hide Words';
+      renderBoard();
+    }
+
+    function shuffleAll() {
+      buildBoardData();
+      renderBoard();
+    }
+
+    function resetGame() {
+      checkedWords = new Set();
+      checkedEggs = new Set();
+      buildBoardData();
+      renderBoard();
+    }
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => {};
+    }
+
+    buildBoardData();
+    renderBoard();
+  </script>
+</body>
+</html>
